@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard COVID</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f3f7fb;
+            --ink: #0f2a3d;
+            --ink-soft: #577086;
+            --card: rgba(255, 255, 255, 0.9);
+            --line: rgba(53, 86, 114, 0.18);
+            --brand: #0a7ea8;
+            --brand-2: #0f5f8c;
+            --ok: #118c7f;
+            --warning: #ff8b33;
+            --shadow: 0 18px 55px rgba(15, 42, 61, 0.12);
+            --radius-xl: 22px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: Manrope, Segoe UI, sans-serif;
+            background:
+                radial-gradient(700px 500px at 12% -10%, rgba(17, 140, 127, 0.16), transparent 70%),
+                radial-gradient(900px 600px at 100% 0%, rgba(10, 126, 168, 0.16), transparent 72%),
+                linear-gradient(180deg, #eef4fa 0%, #f7fbff 40%, #eef4fa 100%);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(237, 246, 252, 0.84);
+            border-bottom: 1px solid rgba(33, 66, 88, 0.12);
+        }
+
+        .topbar-inner {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: Sora, Segoe UI, sans-serif;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .brand-badge {
+            display: inline-grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--brand), var(--ok));
+            box-shadow: 0 8px 18px rgba(10, 126, 168, 0.35);
+            font-size: 0.84rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--ink);
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.82);
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 0.83rem;
+            font-weight: 700;
+            transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+        }
+
+        .nav-links a:hover {
+            transform: translateY(-1px);
+            border-color: rgba(10, 126, 168, 0.5);
+            background: #ffffff;
+        }
+
+        .clock-chip {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--ink-soft);
+        }
+
+        .page {
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 18px;
+        }
+
+        .hero {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            display: grid;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-family: Sora, Segoe UI, sans-serif;
+            font-size: clamp(1.55rem, 2.4vw, 2.6rem);
+            letter-spacing: -0.03em;
+            color: #0c3148;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--ink-soft);
+            max-width: 900px;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .kpi {
+            border: 1px solid rgba(10, 126, 168, 0.2);
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(248, 253, 255, 0.88));
+            padding: 10px 12px;
+        }
+
+        .kpi strong {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--ink-soft);
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .kpi span {
+            font-family: Sora, Segoe UI, sans-serif;
+            font-weight: 700;
+            color: #0f3955;
+            font-size: 1rem;
+        }
+
+        .card {
+            border: 1px solid var(--line);
+            border-radius: var(--radius-xl);
+            background: var(--card);
+            box-shadow: var(--shadow);
+            margin-bottom: 14px;
+            padding: 16px;
+            animation: rise 320ms ease-out;
+        }
+
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-title {
+            margin: 0;
+            font-family: Sora, Segoe UI, sans-serif;
+            font-size: 1.03rem;
+            color: #0d3550;
+        }
+
+        .card-sub {
+            margin: 4px 0 0;
+            color: var(--ink-soft);
+            font-size: 0.88rem;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            align-items: start;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        .filters {
+            display: grid;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+        }
+
+        .filters label {
+            display: block;
+            margin-bottom: 6px;
+            color: #315065;
+            font-weight: 700;
+            font-size: 0.86rem;
+        }
+
+        .filters input,
+        .filters select {
+            width: 100%;
+            border: 1px solid rgba(70, 109, 132, 0.3);
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #f9fdff;
+            color: #17394f;
+            font-size: 0.92rem;
+            outline: none;
+            transition: box-shadow 150ms ease, border-color 150ms ease;
+        }
+
+        .filters input:focus,
+        .filters select:focus {
+            border-color: rgba(10, 126, 168, 0.58);
+            box-shadow: 0 0 0 4px rgba(10, 126, 168, 0.12);
+        }
+
+        .cta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            background: linear-gradient(135deg, var(--brand), var(--brand-2));
+            color: #fff;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: 0.01em;
+            box-shadow: 0 12px 26px rgba(10, 126, 168, 0.3);
+            transition: transform 160ms ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+        }
+
+        .status-pill {
+            font-size: 0.82rem;
+            color: var(--ink-soft);
+            font-weight: 700;
+        }
+
+        .table-shell {
+            margin-top: 8px;
+            border: 1px solid rgba(51, 92, 118, 0.2);
+            border-radius: 14px;
+            background: rgba(249, 253, 255, 0.86);
+            overflow: auto;
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        .table-shell.sm {
+            max-height: 220px;
+        }
+
+        .table-shell.sample {
+            max-height: 340px;
+            border-color: rgba(10, 126, 168, 0.35);
+        }
+
+        .table-shell.unsup-shell {
+            max-height: none;
+            overflow: visible;
+            padding: 12px;
+            border-color: rgba(15, 99, 130, 0.28);
+            background: linear-gradient(180deg, #ffffff, #f4fbff);
+        }
+
+        .table-shell.unsup-shell img {
+            display: block;
+            width: 100%;
+            max-height: 520px;
+            object-fit: contain;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid rgba(61, 95, 118, 0.18);
+        }
+
+        .table-shell .table,
+        .table-shell table {
+            width: 100%;
+            min-width: 680px;
+            border-collapse: collapse;
+            margin: 0;
+            color: #13384e;
+            font-size: 0.9rem;
+        }
+
+        .table-shell table.dataframe {
+            width: max-content;
+            min-width: 100%;
+        }
+
+        .sample table.dataframe {
+            min-width: 1400px;
+            width: max-content;
+            table-layout: fixed;
+        }
+
+        .table-shell th,
+        .table-shell td {
+            border-bottom: 1px solid rgba(78, 118, 142, 0.16);
+            padding: 9px 11px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .sample th,
+        .sample td {
+            white-space: nowrap;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-shell th {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            background: #e8f3f9;
+            color: #0c496a;
+            font-weight: 800;
+        }
+
+        .plots {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+        }
+
+        .plot {
+            border: 1px solid rgba(59, 99, 124, 0.2);
+            border-radius: 14px;
+            background: linear-gradient(180deg, #ffffff, #f5fbff);
+            padding: 9px;
+        }
+
+        .plot img {
+            display: block;
+            width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .split {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .error {
+            color: #b4232d;
+            font-weight: 700;
+            border: 1px solid rgba(180, 35, 45, 0.25);
+            border-radius: 10px;
+            padding: 9px 10px;
+            background: rgba(255, 236, 239, 0.74);
+            margin-bottom: 8px;
+        }
+
+        .study-hero {
+            border: 1px solid rgba(15, 99, 130, 0.2);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+            background:
+                radial-gradient(500px 280px at 0% -10%, rgba(17, 140, 127, 0.16), transparent 70%),
+                radial-gradient(500px 260px at 100% 0%, rgba(10, 126, 168, 0.16), transparent 72%),
+                linear-gradient(180deg, #f7fcff, #f2f9fd);
+        }
+
+        .study-hero h3 {
+            margin: 0 0 6px;
+            font-family: Sora, Segoe UI, sans-serif;
+            color: #0b3954;
+            font-size: 1.05rem;
+        }
+
+        .study-hero p {
+            margin: 0;
+            color: #44677d;
+            line-height: 1.5;
+            font-size: 0.92rem;
+        }
+
+        .study-doc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .study-doc-card {
+            border: 1px solid rgba(51, 92, 118, 0.2);
+            border-radius: 14px;
+            background: linear-gradient(180deg, #ffffff, #f6fbff);
+            padding: 12px;
+        }
+
+        .study-doc-card h4 {
+            margin: 0 0 7px;
+            color: #0f4b6b;
+            font-size: 0.9rem;
+            font-family: Sora, Segoe UI, sans-serif;
+        }
+
+        .study-doc-card p {
+            margin: 0;
+            color: #476679;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        .study-flow {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .flow-card {
+            border: 1px solid rgba(62, 97, 120, 0.22);
+            border-radius: 14px;
+            padding: 12px;
+            background: #ffffff;
+        }
+
+        .flow-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            color: #fff;
+            font-size: 0.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0a7ea8, #118c7f);
+        }
+
+        .flow-card h4 {
+            margin: 0 0 6px;
+            color: #0d3f5d;
+            font-size: 0.9rem;
+            font-family: Sora, Segoe UI, sans-serif;
+        }
+
+        .flow-card p {
+            margin: 0;
+            color: #4b6f84;
+            font-size: 0.84rem;
+            line-height: 1.4;
+        }
+
+        .study-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 9px;
+            margin-bottom: 14px;
+        }
+
+        .study-kpi {
+            border: 1px solid rgba(10, 126, 168, 0.22);
+            border-radius: 12px;
+            padding: 10px 11px;
+            background: rgba(245, 252, 255, 0.8);
+        }
+
+        .study-kpi strong {
+            display: block;
+            font-size: 0.76rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #58758a;
+            margin-bottom: 3px;
+        }
+
+        .study-kpi span {
+            color: #0c3b58;
+            font-weight: 800;
+            font-size: 0.94rem;
+        }
+
+        .footer {
+            margin-top: 10px;
+            text-align: center;
+            color: var(--ink-soft);
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 1050px) {
+            .section-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .study-doc-grid,
+            .study-flow {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .split {
+                grid-template-columns: 1fr;
+            }
+
+            .sample table.dataframe {
+                min-width: 1100px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                padding: 12px;
+            }
+
+            .hero,
+            .card {
+                border-radius: 16px;
+            }
+
+            .nav-links {
+                width: 100%;
+            }
+
+            .table-shell,
+            .table-shell.sm,
+            .table-shell.sample {
+                max-height: 260px;
+            }
+
+            .table-shell.unsup-shell {
+                max-height: none;
+                overflow: visible;
+                padding: 10px;
+            }
+
+            .table-shell.unsup-shell img {
+                max-height: 380px;
+            }
+
+            .study-doc-grid,
+            .study-flow {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <span class="brand-badge">CV</span>
+                <span>Panel Inteligente COVID</span>
+            </div>
+            <div class="nav-links">
+                <a href="#filtros">Filtros</a>
+                <a href="#resumen">Resumen</a>
+                <a href="#graficas">Gráficas</a>
+                <a href="#mortalidad">Mortalidad</a>
+                <a href="#estudio-016">Factores asociados</a>
+                <a href="#prediccion">Predicción</a>
+                <a href="#muestra">Muestra</a>
+            </div>
+            <span class="clock-chip">Actualizado: <strong id="last-update">--:--:--</strong></span>
+        </div>
+    </nav>
+
+    <main class="page">
+        <section class="hero">
+            <h1>Dashboard COVID: factores asociados a mortalidad en todas las edades (Colima)</h1>
+            <p>Interfaz para identificar enfermedades preexistentes y características clínicas relacionadas con mayor riesgo de fallecimiento por COVID-19 en población general.</p>
+            <div class="kpis">
+                <div class="kpi"><strong>Actualización</strong><span>Solo al cambiar filtros</span></div>
+                <div class="kpi"><strong>Modo</strong><span>Interactivo</span></div>
+                <div class="kpi"><strong>Filtro</strong><span>Multivariable</span></div>
+                <div class="kpi"><strong>Vista</strong><span>Desktop + móvil</span></div>
+            </div>
+        </section>
+
+        <section id="filtros" class="card">
+            <div class="card-head">
+                <div>
+                    <h2 class="card-title">Filtros de búsqueda</h2>
+                    <p class="card-sub">Selecciona criterios y la vista se actualiza solo al cambiar un campo.</p>
+                </div>
+                <span class="status-pill">Auto envío al cambiar campos</span>
+            </div>
+            {% if error_message %}
+                <div class="error">{{ error_message }}</div>
+            {% endif %}
+            <form method="get" class="filters" id="filter-form">
+                <div class="grid-3">
+                    <div>
+                        <label for="min_age">Edad mínima</label>
+                        <input type="number" id="min_age" name="min_age" value="{{ filters.min_age }}" min="0" placeholder="Ej. 20">
+                    </div>
+                    <div>
+                        <label for="max_age">Edad máxima</label>
+                        <input type="number" id="max_age" name="max_age" value="{{ filters.max_age }}" min="0" placeholder="Ej. 25">
+                    </div>
+                    <div>
+                        <label for="neumonia">Neumonía</label>
+                        <select id="neumonia" name="neumonia">
+                            <option value="" {% if filters.neumonia == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.neumonia == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.neumonia == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.neumonia == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="embarazo">Embarazo</label>
+                        <select id="embarazo" name="embarazo">
+                            <option value="" {% if filters.embarazo == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.embarazo == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.embarazo == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.embarazo == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="habla_lengua_indig">Habla lengua indígena</label>
+                        <select id="habla_lengua_indig" name="habla_lengua_indig">
+                            <option value="" {% if filters.habla_lengua_indig == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.habla_lengua_indig == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.habla_lengua_indig == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.habla_lengua_indig == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="indigena">Indígena</label>
+                        <select id="indigena" name="indigena">
+                            <option value="" {% if filters.indigena == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.indigena == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.indigena == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.indigena == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="diabetes">Diabetes</label>
+                        <select id="diabetes" name="diabetes">
+                            <option value="" {% if filters.diabetes == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.diabetes == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.diabetes == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.diabetes == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="epoc">EPOC</label>
+                        <select id="epoc" name="epoc">
+                            <option value="" {% if filters.epoc == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.epoc == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.epoc == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.epoc == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="asma">Asma</label>
+                        <select id="asma" name="asma">
+                            <option value="" {% if filters.asma == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.asma == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.asma == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.asma == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="inmusupr">Inmusupr</label>
+                        <select id="inmusupr" name="inmusupr">
+                            <option value="" {% if filters.inmusupr == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.inmusupr == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.inmusupr == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.inmusupr == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="hipertension">Hipertensión</label>
+                        <select id="hipertension" name="hipertension">
+                            <option value="" {% if filters.hipertension == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.hipertension == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.hipertension == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.hipertension == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="otra_com">Otra comorbilidad</label>
+                        <select id="otra_com" name="otra_com">
+                            <option value="" {% if filters.otra_com == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.otra_com == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.otra_com == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.otra_com == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="cardiovascular">Cardiovascular</label>
+                        <select id="cardiovascular" name="cardiovascular">
+                            <option value="" {% if filters.cardiovascular == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.cardiovascular == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.cardiovascular == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.cardiovascular == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="obesidad">Obesidad</label>
+                        <select id="obesidad" name="obesidad">
+                            <option value="" {% if filters.obesidad == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.obesidad == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.obesidad == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.obesidad == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="renal_cronica">Renal crónica</label>
+                        <select id="renal_cronica" name="renal_cronica">
+                            <option value="" {% if filters.renal_cronica == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.renal_cronica == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.renal_cronica == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.renal_cronica == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid-3">
+                    <div>
+                        <label for="tabaquismo">Tabaquismo</label>
+                        <select id="tabaquismo" name="tabaquismo">
+                            <option value="" {% if filters.tabaquismo == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.tabaquismo == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.tabaquismo == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.tabaquismo == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="otro_caso">Otro caso</label>
+                        <select id="otro_caso" name="otro_caso">
+                            <option value="" {% if filters.otro_caso == '' %}selected{% endif %}>Cualquiera</option>
+                            <option value="SI" {% if filters.otro_caso == 'SI' %}selected{% endif %}>SI</option>
+                            <option value="NO" {% if filters.otro_caso == 'NO' %}selected{% endif %}>NO</option>
+                            <option value="NO ESPECIFICADO" {% if filters.otro_caso == 'NO ESPECIFICADO' %}selected{% endif %}>NO ESPECIFICADO</option>
+                        </select>
+                    </div>
+                    <div class="cta-row">
+                        <button class="btn-primary" type="submit">Aplicar filtros</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <section class="section-grid">
+            <article id="resumen" class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Estadísticas generales</h2>
+                        <p class="card-sub">Vista rápida de métricas clave.</p>
+                    </div>
+                </div>
+                <div class="table-shell sm">
+                    <table class="table">
+                        <tbody>
+                            {% for label, value in stats.items %}
+                                <tr>
+                                    <th>{{ label }}</th>
+                                    <td>{{ value }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Distribución por edad</h2>
+                        <p class="card-sub">Conteo por rangos etarios.</p>
+                    </div>
+                </div>
+                <div class="table-shell sm">
+                    {{ blocks.age_counts_html|safe }}
+                </div>
+            </article>
+
+            <article class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Resumen numérico</h2>
+                        <p class="card-sub">Tabla extensa con desplazamiento interno.</p>
+                    </div>
+                </div>
+                <div class="table-shell">
+                    {{ blocks.resumen_html|safe }}
+                </div>
+            </article>
+
+            <article id="graficas" class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Gráficas de edad</h2>
+                        <p class="card-sub">Visualizaciones compactas para lectura rápida.</p>
+                    </div>
+                </div>
+                <div class="plots">
+                    {% if blocks.plot_age_histogram %}
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.plot_age_histogram }}" alt="Histograma de edad"></div>
+                    {% endif %}
+                    {% if blocks.plot_age_boxplot %}
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.plot_age_boxplot }}" alt="Boxplot de edad"></div>
+                    {% endif %}
+                    {% if blocks.plot_age_groups %}
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.plot_age_groups }}" alt="Distribución por grupo de edad"></div>
+                    {% endif %}
+                    {% if blocks.plot_age_percentiles %}
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.plot_age_percentiles }}" alt="Percentiles de edad"></div>
+                    {% endif %}
+                </div>
+            </article>
+
+            <article id="mortalidad" class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Muertes y sobrevivientes</h2>
+                        <p class="card-sub">Comparativo gráfico y tabla resumida.</p>
+                    </div>
+                </div>
+                <div class="split">
+                    <div class="plots">
+                        {% if blocks.plot_death %}
+                            <div class="plot"><img src="data:image/png;base64,{{ blocks.plot_death }}" alt="Muertes vs Sobrevivientes"></div>
+                        {% endif %}
+                    </div>
+                    <div class="table-shell sm">
+                        {{ blocks.death_html|safe }}
+                    </div>
+                </div>
+            </article>
+
+            <article id="estudio-016" class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Caso de estudio: factores asociados con mortalidad por COVID-19 (todas las edades)</h2>
+                        <p class="card-sub">Comparación supervisada con balanceo de clases y tabla de factores clínicos/comorbilidades que incrementan el riesgo de fallecimiento.</p>
+                    </div>
+                </div>
+
+                <div class="study-hero">
+                    <h3>Documentación del Caso de Estudio</h3>
+                    <p>
+                        Este bloque prioriza la pregunta principal del proyecto: identificar qué comorbilidades y características clínicas
+                        se asocian con mayor mortalidad por COVID-19 en pacientes de todas las edades del estado de Colima.
+                        La visualización está organizada para comunicar objetivo,
+                        proceso, métricas e interpretación de forma clara para reporte académico.
+                    </p>
+                </div>
+
+                <div class="study-doc-grid">
+                    <div class="study-doc-card">
+                        <h4>Objetivo</h4>
+                        <p>Determinar factores asociados al fallecimiento por COVID-19 en toda la población analizada.</p>
+                    </div>
+                    <div class="study-doc-card">
+                        <h4>Datos</h4>
+                        <p>Variables demográficas y clínicas con imputación, codificación categórica y estandarización para modelado robusto.</p>
+                    </div>
+                    <div class="study-doc-card">
+                        <h4>Supervisado</h4>
+                        <p>Comparación de modelos con desbalance extremo: clase ponderada, remuestreo y optimización por PR-AUC.</p>
+                    </div>
+                    <div class="study-doc-card">
+                        <h4>Factores clínicos</h4>
+                        <p>Tabla de riesgo relativo por comorbilidad/variable clínica para interpretar asociaciones directas de mortalidad.</p>
+                    </div>
+                </div>
+
+                <div class="study-flow">
+                    <div class="flow-card">
+                        <span class="flow-step">1</span>
+                        <h4>Preparación</h4>
+                        <p>Filtrado 0-16, limpieza de faltantes, codificación de categorías y escalado para reducir sesgos por unidad de medida.</p>
+                    </div>
+                    <div class="flow-card">
+                        <span class="flow-step">2</span>
+                        <h4>Entrenamiento</h4>
+                        <p>Comparación de múltiples algoritmos y selección del mejor según PR-AUC/F1 para clase minoritaria.</p>
+                    </div>
+                    <div class="flow-card">
+                        <span class="flow-step">3</span>
+                        <h4>Evaluación</h4>
+                        <p>Lectura conjunta de PR-AUC, precisión, recall, F1, matriz de confusión y factores clínicos asociados.</p>
+                    </div>
+                </div>
+
+                <div class="study-kpis">
+                    <div class="study-kpi">
+                        <strong>Mejor modelo</strong>
+                        <span>{{ blocks.child_best_model_name }}</span>
+                    </div>
+                    <div class="study-kpi">
+                        <strong>Precisión</strong>
+                        <span>{{ blocks.child_best_precision|floatformat:4 }}</span>
+                    </div>
+                    <div class="study-kpi">
+                        <strong>Recall</strong>
+                        <span>{{ blocks.child_best_recall|floatformat:4 }}</span>
+                    </div>
+                    <div class="study-kpi">
+                        <strong>F1</strong>
+                        <span>{{ blocks.child_best_f1|floatformat:4 }}</span>
+                    </div>
+                    <div class="study-kpi">
+                        <strong>Umbral</strong>
+                        <span>{{ blocks.child_best_threshold|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <div class="table-shell" style="margin-bottom: 14px;">
+                    <h3 style="margin: 0 0 10px; color: #0d3550;">Factores clínicos y comorbilidades asociadas con mayor riesgo</h3>
+                    {{ blocks.factor_table_html|safe }}
+                </div>
+
+                <div class="table-shell" style="margin-bottom: 14px;">
+                    {{ blocks.child_summary_html|safe }}
+                </div>
+
+                <div class="split" style="margin-bottom: 14px;">
+                    <div class="table-shell">
+                        <h3 style="margin: 0 0 10px; color: #0d3550;">Mejor modelo supervisado</h3>
+                        {{ blocks.child_best_model_html|safe }}
+                    </div>
+                    <div class="table-shell sm">
+                        <h3 style="margin: 0 0 10px; color: #0d3550;">Interpretación rápida</h3>
+                        <div>
+                            <strong>Modelo ganador:</strong> {{ blocks.child_best_model_name }}<br>
+                            <strong>Precisión:</strong> {{ blocks.child_best_precision|floatformat:4 }}<br>
+                            <strong>Recall:</strong> {{ blocks.child_best_recall|floatformat:4 }}<br>
+                            <strong>F1:</strong> {{ blocks.child_best_f1|floatformat:4 }}<br>
+                            <strong>Umbral:</strong> {{ blocks.child_best_threshold|floatformat:2 }}
+                        </div>
+                    </div>
+                </div>
+
+                {% if blocks.child_best_confusion_b64 %}
+                    <div class="plots" style="margin-bottom: 14px;">
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.child_best_confusion_b64 }}" alt="Matriz de confusión caso 0-16"></div>
+                    </div>
+                {% endif %}
+
+                <div class="table-shell" style="margin-bottom: 14px;">
+                    <h3 style="margin: 0 0 10px; color: #0d3550;">Comparación supervisada (todas las edades)</h3>
+                    {{ blocks.child_supervised_html|safe }}
+                </div>
+
+                <div class="table-shell unsup-shell" style="margin-bottom: 14px;">
+                    <h3 style="margin: 0 0 10px; color: #0d3550;">Comparación de 4 algoritmos no supervisados</h3>
+                    {{ blocks.child_unsupervised_summary_html|safe }}
+                    <div style="margin-top: 12px;">
+                        {{ blocks.child_unsupervised_html|safe }}
+                    </div>
+                </div>
+            </article>
+
+            <article id="prediccion" class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Modelo predictivo de mortalidad</h2>
+                        <p class="card-sub">Clasificación supervisada para estimar el riesgo de fallecimiento a partir de edad y comorbilidades.</p>
+                    </div>
+                </div>
+                <div class="split">
+                    <div class="table-shell">
+                        <h3 style="margin: 0 0 10px; color: #0d3550;">Métricas del modelo</h3>
+                        {{ blocks.model_metrics_html|safe }}
+                    </div>
+                    <div class="table-shell sm">
+                        <h3 style="margin: 0 0 10px; color: #0d3550;">Reporte de clasificación</h3>
+                        {{ blocks.model_report_html|safe }}
+                    </div>
+                </div>
+                <div class="plots" style="margin-top: 14px;">
+                    {% if blocks.model_confusion_b64 %}
+                        <div class="plot"><img src="data:image/png;base64,{{ blocks.model_confusion_b64 }}" alt="Matriz de confusión del modelo"></div>
+                    {% endif %}
+                    <div class="table-shell sm">
+                        <h3 style="margin: 0 0 10px; color: #0d3550;">Variables más influyentes</h3>
+                        {{ blocks.feature_importance_html|safe }}
+                    </div>
+                </div>
+                <div style="margin-top: 14px;">
+                    <h3 style="margin: 0 0 10px; color: #0d3550;">Casos con mayor riesgo estimado</h3>
+                    <div class="table-shell sample">
+                        {{ blocks.high_risk_html|safe }}
+                    </div>
+                </div>
+            </article>
+
+            <article id="muestra" class="card full">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Muestra de filas</h2>
+                        <p class="card-sub">Scroll horizontal y vertical activo para que nunca se salga del cuadro.</p>
+                    </div>
+                </div>
+                <div class="table-shell sample">
+                    {{ blocks.sample_html|safe }}
+                </div>
+            </article>
+        </section>
+
+        <div class="footer">Interfaz optimizada para exploración de datos COVID</div>
+    </main>
+
+    <script>
+        const form = document.getElementById('filter-form');
+        const lastUpdate = document.getElementById('last-update');
+        const inputs = form ? form.querySelectorAll('input, select') : [];
+        let refreshTimer = null;
+
+        function updateTimestamp() {
+            const now = new Date();
+            lastUpdate.textContent = now.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function triggerSubmit() {
+            if (refreshTimer) {
+                clearTimeout(refreshTimer);
+            }
+            refreshTimer = setTimeout(() => form.submit(), 300);
+        }
+
+        inputs.forEach((el) => {
+            el.addEventListener('change', triggerSubmit);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTimestamp();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+VERIFICACION DE CUMPLIMIENTO DEL CASO DE ESTUDIO COVID-19
+Fecha: 2026-07-07
+
+OBJETIVO DEL CASO DE ESTUDIO
+Analizar factores asociados a mortalidad por COVID-19 y construir un caso de estudio reproducible que combine preparacion de datos, aprendizaje supervisado y aprendizaje no supervisado. El proyecto debe permitir explicar el flujo metodologico, entrenar modelos, compararlos y justificar cual tecnica resulta mas util segun el objetivo del analisis.
+
+RESUMEN DE VERIFICACION
+Despues de revisar la implementacion real del proyecto, se detectaron dos brechas frente a la rubrica:
+1. El bloque no supervisado cubria clustering y reduccion de dimensionalidad, pero no incluia de forma explicita deteccion de anomalias ni reglas de asociacion.
+2. La preparacion de datos no dejaba expresas algunas variables derivadas pedidas por la rubrica.
+
+RECTIFICACIONES APLICADAS
+1. Se agrego deteccion de anomalias con Isolation Forest.
+2. Se agregaron reglas de asociacion con un flujo tipo Apriori basico sobre variables binarias frecuentes.
+3. Se agregaron variables derivadas para el caso de estudio:
+   - SEXO_BINARIO
+   - TOTAL_COMORBILIDADES_RESPIRATORIAS
+   - INTERPRETACION_DEFUNCION
+   - FECHA_DEFUNCION_INTERPRETADA
+4. Se regeneraron los artefactos del proyecto para validar que el flujo sigue funcionando.
+
+I. PREPARACION DE LA DATA
+
+a) Convertir variables a binario
+Cumplimiento: SI
+Explicacion:
+- Se genera SEXO_BINARIO para representar sexo en formato numerico interpretable.
+- Ademas, las variables categoricas siguen pasando por OneHotEncoder, por lo que el modelo trabaja con columnas binarias 0/1 cuando la variable es categorica.
+- Esto permite que algoritmos supervisados y no supervisados operen sobre representaciones numericas.
+
+b) Escalar variables
+Cumplimiento: SI
+Explicacion:
+- El proyecto aplica StandardScaler en los pipelines del caso de estudio supervisado y no supervisado.
+- El escalado es importante para que variables como edad no dominen la distancia euclidiana y para estabilizar algoritmos sensibles a magnitud.
+
+c) Crear variables con sumas de valores
+Cumplimiento: SI
+Explicacion:
+- Se agrego TOTAL_COMORBILIDADES_RESPIRATORIAS.
+- Esta columna resume cuantas condiciones respiratorias presenta un paciente a partir de variables como NEUMONIA, ASMA y EPOC.
+- La utilidad de esta variable es reducir dispersion, condensar informacion clinica y facilitar interpretacion academica.
+
+d) Crear columna para interpretar datos
+Cumplimiento: SI
+Explicacion:
+- Se agrego INTERPRETACION_DEFUNCION para distinguir Fallecido y No fallecido.
+- Se agrego FECHA_DEFUNCION_INTERPRETADA para expresar la fecha de defuncion cuando existe y "No aplica" cuando no hay registro valido.
+- Esto vuelve mas entendible la variable de resultado y facilita explicacion en la documentacion del caso.
+
+II. APRENDIZAJE SUPERVISADO
+
+Cumplimiento general: SI
+Se seleccionaron y aplicaron 3 algoritmos:
+1. Regresion Logistica Balanceada
+2. Random Forest Balanceado
+3. Extra Trees Balanceado
+
+a) Explicar para que aprendizaje se utiliza el algoritmo
+Cumplimiento: SI
+Explicacion:
+- Los tres algoritmos se usan para aprendizaje supervisado de clasificacion binaria.
+- La variable objetivo es mortalidad: 1 Fallecido, 0 No fallecido.
+- Se usan porque existe una etiqueta conocida y el objetivo es predecirla para casos nuevos.
+
+b) Explicar el modelo a crear con el algoritmo
+Cumplimiento: SI
+Explicacion:
+- Regresion Logistica Balanceada: crea un clasificador interpretable que estima probabilidad de mortalidad y sirve como linea base robusta.
+- Random Forest Balanceado: crea un ensamble de arboles que captura relaciones no lineales y maneja mejor interacciones complejas.
+- Extra Trees Balanceado: crea un ensamble similar a Random Forest pero con mayor aleatoriedad, lo que suele acelerar entrenamiento y diversificar particiones.
+
+c) Ejecutar el algoritmo
+Cumplimiento: SI
+
+i) Entrenamiento
+- Se hace division train, validacion y test.
+- El entrenamiento usa pipelines con imputacion, codificacion, escalado y clasificador.
+- Se usa RandomizedSearchCV para ajustar hiperparametros.
+
+ii) Prueba
+- La prueba se realiza sobre un conjunto separado del entrenamiento.
+- El modelo seleccionado se evalua con probabilidades y con umbral operativo ajustado.
+
+d) Evaluacion del modelo
+Cumplimiento: SI
+
+i) Accuracy, precision, recall, F1-Score
+- Se reportan Accuracy, Precision, Recall, F1.
+- Tambien se reportan ROC AUC y PR AUC para mejorar la lectura en clases desbalanceadas.
+
+ii) Matriz de confusion (TP, TN, FP, FN)
+- El dashboard muestra matriz de confusion del mejor modelo.
+- El flujo interno calcula los valores necesarios para esa matriz.
+- La interpretacion academica es:
+  TP: fallecidos correctamente detectados.
+  TN: no fallecidos correctamente detectados.
+  FP: casos marcados como fallecidos sin serlo.
+  FN: fallecidos que el modelo no detecto.
+
+e) Explicar la optimizacion del modelo, colocar y explicar nuevos resultados
+Cumplimiento: SI
+Explicacion:
+- Se usa RandomizedSearchCV para explorar hiperparametros de cada algoritmo.
+- Se ajusta class_weight para responder al desbalance de clases.
+- Si imbalanced-learn esta disponible, se usa remuestreo para mejorar aprendizaje de la clase minoritaria.
+- Se selecciona un umbral operativo distinto de 0.50 cuando mejora F1, recall y precision.
+- Los nuevos resultados quedan reflejados en la tabla comparativa del caso de estudio.
+
+f) Explicar cual algoritmo tiene mejores resultados y por que
+Cumplimiento: SI
+Explicacion:
+- El proyecto selecciona automaticamente el mejor algoritmo con prioridad por PR AUC y desempate por F1.
+- Esto es metodologicamente correcto porque la mortalidad suele estar desbalanceada y PR AUC representa mejor el desempeno sobre la clase positiva.
+- El mejor algoritmo puede variar segun el dataset actualizado, pero la logica de seleccion ya cumple la rubrica.
+
+III. APRENDIZAJE NO SUPERVISADO
+
+Cumplimiento general: SI, con aclaracion metodologica
+Se cubren las cuatro clasificaciones pedidas:
+1. Clustering: K-Means como algoritmo principal, con comparacion adicional contra Jerarquico, Gaussian Mixture y BIRCH.
+2. Reduccion de dimensionalidad: PCA.
+3. Deteccion de anomalias: Isolation Forest.
+4. Reglas de asociacion: Apriori basico.
+
+ACLARACION METODOLOGICA IMPORTANTE
+La rubrica solicita accuracy, precision, recall, F1 y matriz de confusion para aprendizaje no supervisado. Eso no siempre aplica de forma estricta a tecnicas como PCA o reglas de asociacion, porque no son clasificadores binarios. Por rigor academico, el proyecto ahora hace dos cosas:
+1. Mantiene las metricas propias de cada tecnica no supervisada.
+2. Cuando es posible, agrega una evaluacion externa contra la etiqueta real de mortalidad para tener una lectura comparable.
+
+a) Explicar para que aprendizaje se utiliza el algoritmo
+Cumplimiento: SI
+Explicacion:
+- K-Means: segmenta pacientes en grupos similares sin usar la etiqueta durante el entrenamiento.
+- PCA: reduce dimensionalidad para visualizar estructura latente y concentracion de varianza.
+- Isolation Forest: detecta perfiles atipicos o raros en los datos.
+- Apriori: descubre reglas frecuentes entre variables binarias, por ejemplo asociaciones entre hospitalizacion y comorbilidades.
+
+b) Explicar el modelo a crear con el algoritmo
+Cumplimiento: SI
+Explicacion:
+- K-Means crea clusters de perfiles clinicos semejantes.
+- PCA crea componentes principales que resumen la mayor varianza posible en menos dimensiones.
+- Isolation Forest crea un detector de observaciones anormales basado en particiones aleatorias.
+- Apriori crea reglas del tipo A -> B con soporte, confianza y lift.
+
+c) Ejecutar el algoritmo
+Cumplimiento: SI
+
+i) Entrenamiento
+- K-Means se ajusta sobre datos escalados y usa el metodo del codo para elegir k.
+- PCA se ajusta sobre la matriz transformada para obtener componentes principales.
+- Isolation Forest se ajusta con una tasa de contamination ligada a la prevalencia observada.
+- Apriori basico se ejecuta sobre variables binarias frecuentes del grupo 0-16.
+
+ii) Prueba
+- K-Means tiene evaluacion externa en test mediante una proxy de riesgo: se consideran positivos los clusters con mortalidad superior a la tasa base de entrenamiento.
+- Isolation Forest se contrasta en test contra la etiqueta real de mortalidad para medir si los perfiles anómalos concentran mayor riesgo.
+- PCA y Apriori no usan prueba en el sentido clasico; se interpretan por estructura, varianza explicada y fuerza de reglas.
+
+d) Evaluacion del modelo
+Cumplimiento: SI, con adaptacion metodologica correcta
+
+i) Accuracy, precision, recall, F1-Score
+- Para K-Means se agrego una evaluacion externa con Accuracy, Precision, Recall y F1 usando la proxy de clusters de alto riesgo.
+- Para Isolation Forest se agrego una evaluacion externa con Accuracy, Precision, Recall y F1 comparando anomalia vs mortalidad real.
+- Para PCA la evaluacion adecuada es varianza explicada por componente.
+- Para Apriori la evaluacion adecuada es Support, Confidence y Lift.
+
+ii) Matriz de confusion (TP, TN, FP, FN)
+- Para K-Means proxy y Isolation Forest ya se calculan TP, TN, FP y FN.
+- Para PCA y Apriori no corresponde una matriz de confusion clasica, porque no son clasificadores binarios.
+
+e) Explicar la optimizacion del modelo, colocar y explicar nuevos resultados
+Cumplimiento: SI
+Explicacion:
+- K-Means se optimiza con el metodo del codo para elegir k.
+- El clustering tambien se contrasta con Silhouette, Davies-Bouldin y Dunn.
+- Isolation Forest ajusta contamination para controlar sensibilidad ante casos raros.
+- Apriori filtra reglas por soporte minimo para evitar asociaciones debiles o triviales.
+- PCA se interpreta por varianza explicada total en PC1 y PC2.
+
+f) Explicar cual algoritmo tiene mejores resultados y por que
+Cumplimiento: SI, con criterio por familia de tecnica
+Explicacion:
+- En clustering, el mejor algoritmo debe justificarse con Silhouette alta, Dunn alto y Davies-Bouldin bajo.
+- En deteccion de anomalias, el mejor comportamiento se observa en la combinacion con mayor recall y F1 si el objetivo es detectar perfiles de riesgo poco frecuentes.
+- En reglas de asociacion, las mejores reglas son las que tienen mayor lift con confianza util y soporte suficiente.
+- En reduccion de dimensionalidad, PCA se justifica por concentrar buena parte de la varianza en pocas componentes y mejorar interpretacion visual.
+- No es metodologicamente correcto decir que PCA "gana" contra Apriori o contra Isolation Forest, porque cada tecnica responde a un objetivo distinto. La mejor practica es identificar el mejor algoritmo dentro de cada familia de aprendizaje no supervisado.
+
+CONCLUSION FINAL DE CUMPLIMIENTO
+Estado final: CUMPLE CON LA RUBRICA, con una adaptacion metodologicamente correcta en la parte no supervisada.
+
+Justificacion de la conclusion:
+1. Ya existe preparacion de datos con binarizacion, escalado, suma de variables e interpretacion de defuncion.
+2. El bloque supervisado usa 3 algoritmos, entrena, prueba, evalua, optimiza y selecciona el mejor.
+3. El bloque no supervisado ahora cubre clustering, reduccion de dimensionalidad, deteccion de anomalias y reglas de asociacion.
+4. Donde la rubrica pide metricas de clasificacion para tecnicas que no son clasificadores, se documento la equivalencia correcta y se agrego evaluacion externa cuando si tiene sentido.
+
+ARCHIVOS RELACIONADOS CON LA RECTIFICACION
+- analysis/views.py
+- train_model.py
+- artifacts/mortality_dashboard.joblib
+- artifacts/case_study_dashboard.joblib
+
+VALIDACION REALIZADA
+- Se verifico que analysis/views.py no tiene errores de analisis.
+- Se ejecuto nuevamente train_model.py.
+- El entrenamiento regenero correctamente los artefactos del dashboard.
+
+OBSERVACION FINAL PARA ENTREGA ACADEMICA
+Si este texto se va a presentar como parte del reporte final, conviene mantener la aclaracion metodologica de la seccion no supervisada. Pedir accuracy o matriz de confusion para PCA o Apriori no es estandar; por eso se deja claro que esas tecnicas se evalúan con sus metricas propias y, solo cuando aporta valor, con una comparacion externa contra la etiqueta real.

@@ -1,0 +1,193 @@
+REPORTE FINAL DEL CASO DE ESTUDIO COVID-19
+Fecha: 2026-07-07
+
+1. OBJETIVO DEL CASO DE ESTUDIO
+
+El objetivo del caso de estudio es analizar factores asociados a la mortalidad por COVID-19 y construir un flujo metodologico completo que incluya preparacion de datos, aprendizaje supervisado y aprendizaje no supervisado. El proyecto busca no solo predecir la mortalidad, sino tambien explicar patrones clinicos relevantes y justificar tecnicamente el uso de cada algoritmo aplicado.
+
+Ademas, el caso de estudio fue revisado y ajustado para asegurar que cumpla con los criterios solicitados en la rubrica academica.
+
+2. PREPARACION DE LA DATA
+
+a) Conversion de variables a binario
+
+Se implemento la conversion de variables a formato binario para facilitar su uso en modelos de aprendizaje automatico. Como ejemplo, se agrego la variable SEXO_BINARIO para representar el sexo de forma numerica e interpretable. Adicionalmente, las variables categoricas del proyecto pasan por un proceso de codificacion que genera columnas binarias 0/1 cuando corresponde.
+
+b) Escalado de variables
+
+Se aplico escalado de variables con StandardScaler en los pipelines del caso de estudio. Esto es importante para que variables numericas como la edad no dominen el comportamiento de algoritmos sensibles a magnitudes o distancias.
+
+c) Creacion de variables con sumas de valores
+
+Se agrego la variable TOTAL_COMORBILIDADES_RESPIRATORIAS, que resume la cantidad de condiciones respiratorias presentes en cada paciente, a partir de variables como NEUMONIA, ASMA y EPOC. Esta transformacion ayuda a condensar informacion clinica en una sola variable con valor interpretativo.
+
+Esta parte responde de forma explicita al punto de la rubrica que solicita una variable construida por suma de campos.
+
+d) Creacion de columnas para interpretar datos
+
+Se incorporaron columnas derivadas para hacer mas clara la lectura de la informacion:
+
+- INTERPRETACION_DEFUNCION: identifica si el paciente es Fallecido o No fallecido.
+- FECHA_DEFUNCION_INTERPRETADA: expresa la fecha de defuncion cuando existe un valor valido y muestra "No aplica" en caso contrario.
+
+Conclusion de la preparacion de datos: esta seccion cumple con los elementos solicitados en la rubrica, ya que incorpora binarizacion, escalado, ingenieria de variables y columnas interpretativas.
+
+3. APRENDIZAJE SUPERVISADO
+
+Para el bloque supervisado se seleccionaron y aplicaron tres algoritmos de clasificacion binaria:
+
+1. Regresion Logistica Balanceada
+2. Random Forest Balanceado
+3. Extra Trees Balanceado
+
+a) Para que se utiliza este aprendizaje
+
+El aprendizaje supervisado se utiliza cuando existe una variable objetivo conocida. En este caso, la variable objetivo es la mortalidad, donde 1 representa Fallecido y 0 representa No fallecido. El objetivo es entrenar modelos capaces de predecir la clase de nuevos registros a partir de variables demograficas y clinicas.
+
+b) Modelo creado con cada algoritmo
+
+- Regresion Logistica Balanceada: genera un modelo interpretable que estima la probabilidad de mortalidad y funciona como linea base.
+- Random Forest Balanceado: construye un ensamble de arboles para capturar relaciones no lineales e interacciones complejas.
+- Extra Trees Balanceado: construye un ensamble de arboles con mayor aleatoriedad, lo que puede mejorar robustez y velocidad de entrenamiento.
+
+c) Ejecucion del algoritmo
+
+Entrenamiento:
+- Se divide el conjunto de datos en train, validacion y test.
+- Se usa un pipeline con imputacion, codificacion, escalado y clasificador.
+- Se ajustan hiperparametros con RandomizedSearchCV.
+
+Prueba:
+- Los modelos se evalúan sobre un conjunto de prueba separado.
+- La clasificacion final se apoya en probabilidades y en un umbral operativo ajustado para mejorar el rendimiento sobre la clase positiva.
+
+d) Evaluacion del modelo
+
+Se reportan las metricas solicitadas:
+- Accuracy
+- Precision
+- Recall
+- F1-Score
+
+Adicionalmente, el proyecto reporta ROC AUC y PR AUC, lo cual mejora la evaluacion en contextos de clases desbalanceadas.
+
+Tambien se genera la matriz de confusion del mejor modelo, permitiendo interpretar:
+- TP: fallecidos correctamente identificados.
+- TN: no fallecidos correctamente identificados.
+- FP: pacientes clasificados como fallecidos sin serlo.
+- FN: fallecidos que el modelo no detecto.
+
+e) Optimizacion del modelo
+
+La optimizacion se realiza mediante:
+- Ajuste de hiperparametros con RandomizedSearchCV.
+- Uso de class_weight para compensar el desbalance de clases.
+- Remuestreo opcional cuando la libreria imbalanced-learn esta disponible.
+- Seleccion de un umbral operativo distinto de 0.50 cuando mejora F1, recall y precision.
+
+Los nuevos resultados quedan reflejados en la tabla comparativa del caso de estudio y en la seleccion automatica del mejor algoritmo.
+
+f) Mejor algoritmo y justificacion
+
+El proyecto selecciona automaticamente el mejor modelo usando como criterio principal PR AUC y como desempate F1. Este criterio es adecuado porque la mortalidad suele estar desbalanceada y PR AUC representa mejor el desempeño sobre la clase positiva. Por tanto, el sistema no solo compara modelos, sino que justifica tecnicamente cual ofrece mejores resultados en cada corrida del dataset.
+
+Conclusion del aprendizaje supervisado: esta seccion cumple con la rubrica, ya que se usan tres algoritmos, se entrenan, prueban, evalúan, optimizan y comparan con criterio tecnico.
+
+4. APRENDIZAJE NO SUPERVISADO
+
+Para el bloque no supervisado se incorporo un algoritmo por cada categoria solicitada:
+
+1. Clustering: K-Means como algoritmo principal, con comparacion adicional frente a Agglomerative Clustering, Gaussian Mixture y BIRCH.
+2. Reduccion de dimensionalidad: PCA.
+3. Deteccion de anomalias: Isolation Forest.
+4. Reglas de asociacion: Apriori basico.
+
+a) Para que se utiliza este aprendizaje
+
+El aprendizaje no supervisado se utiliza cuando el objetivo es encontrar estructura, grupos, patrones o comportamientos atipicos en los datos sin usar la etiqueta durante el entrenamiento.
+
+b) Modelo creado con cada algoritmo
+
+- K-Means: crea grupos de pacientes con perfiles clinicos similares.
+- PCA: crea componentes principales que concentran la mayor parte de la varianza en menos dimensiones.
+- Isolation Forest: crea un detector de observaciones atipicas o anómalas.
+- Apriori: crea reglas de asociacion entre variables frecuentes, por ejemplo relaciones entre comorbilidades y condiciones clinicas.
+
+c) Ejecucion del algoritmo
+
+Entrenamiento:
+- K-Means se ajusta sobre datos escalados y usa el metodo del codo para elegir el valor de k.
+- PCA se ajusta sobre la matriz transformada para proyectar los datos en dos componentes principales.
+- Isolation Forest se entrena con una tasa de contamination ligada a la prevalencia observada.
+- Apriori basico se ejecuta sobre variables binarias frecuentes del conjunto general de pacientes.
+
+Prueba o interpretacion:
+- K-Means se evalua externamente usando una proxy de riesgo basada en clusters con mayor mortalidad.
+- Isolation Forest se contrasta contra la etiqueta real de mortalidad para observar si los casos anómalos concentran mayor riesgo.
+- PCA se interpreta por su capacidad de reducir dimensionalidad y por la varianza explicada.
+- Apriori se interpreta por soporte, confianza y lift.
+
+d) Evaluacion del modelo
+
+En clustering se utilizan metricas propias como:
+- Silhouette
+- Davies-Bouldin
+- Dunn
+
+En PCA se usa la varianza explicada por cada componente y por la suma de las dos primeras componentes.
+
+En reglas de asociacion se utilizan:
+- Support
+- Confidence
+- Lift
+
+Adicionalmente, para responder de la forma mas completa posible a la rubrica, se agrego evaluacion externa con Accuracy, Precision, Recall, F1 y TP/TN/FP/FN en los casos donde tiene sentido metodologico, especialmente para:
+- K-Means con proxy de clusters de riesgo.
+- Isolation Forest contra mortalidad real.
+
+Este procedimiento corresponde al truco metodologico que suele pedirse en clase: usar la salida del algoritmo no supervisado como si fuera una prediccion y contrastarla despues contra la columna real de defuncion.
+
+Importante: tecnicas como PCA y Apriori no son clasificadores binarios, por lo que no corresponde exigirles una matriz de confusion tradicional. En esos casos, la evaluacion correcta es mediante sus metricas propias.
+
+e) Optimizacion del modelo
+
+- K-Means se optimiza mediante el metodo del codo para seleccionar k.
+- El clustering se contrasta con varias metricas internas para elegir la mejor estructura.
+- Isolation Forest ajusta contamination para controlar sensibilidad ante casos raros.
+- Apriori filtra reglas de bajo soporte para evitar patrones triviales.
+- PCA se evalua segun la varianza total retenida en pocas dimensiones.
+
+f) Mejor algoritmo y justificacion
+
+En aprendizaje no supervisado no es correcto declarar un unico ganador absoluto entre clustering, PCA, deteccion de anomalias y reglas de asociacion, porque cada tecnica resuelve un problema distinto. La mejor interpretacion academica es identificar el mejor algoritmo dentro de cada familia:
+
+- En clustering, gana el que presente mejor combinacion de Silhouette alta, Dunn alto y Davies-Bouldin bajo.
+- En deteccion de anomalias, gana el que concentre mejor recall y F1 si el objetivo es detectar perfiles de riesgo raros.
+- En reglas de asociacion, destacan las reglas con lift alto, confianza util y soporte suficiente.
+- En reduccion de dimensionalidad, PCA se justifica si concentra una parte importante de la varianza en pocas componentes.
+
+Conclusion del aprendizaje no supervisado: esta seccion cumple con la rubrica, con una adaptacion metodologicamente correcta para las metricas que no aplican de forma directa a todos los algoritmos no supervisados.
+
+5. RECTIFICACIONES REALIZADAS PARA CUMPLIR LA RUBRICA
+
+Durante la revision del proyecto se identificaron y corrigieron los siguientes puntos:
+
+1. Se agrego deteccion de anomalias con Isolation Forest.
+2. Se agregaron reglas de asociacion con un flujo basico tipo Apriori.
+3. Se agregaron variables derivadas de preparacion de datos:
+   - SEXO_BINARIO
+   - TOTAL_COMORBILIDADES_RESPIRATORIAS
+   - INTERPRETACION_DEFUNCION
+   - FECHA_DEFUNCION_INTERPRETADA
+4. Se regeneraron los artefactos del dashboard para validar que el proyecto siguiera funcionando correctamente.
+
+Observacion tecnica:
+Aunque la recomendacion externa menciona modificar train_model.py, en esta arquitectura ese archivo funciona solo como punto de entrada para ejecutar el pipeline completo. La logica real de preparacion de datos, aprendizaje supervisado y aprendizaje no supervisado se encuentra implementada en analysis/views.py y es invocada por train_model.py al generar los artefactos.
+
+6. CONCLUSION FINAL
+
+El caso de estudio cumple con los requerimientos planteados. La preparacion de datos incorpora transformaciones relevantes, el bloque supervisado aplica tres algoritmos con entrenamiento, prueba, evaluacion y optimizacion, y el bloque no supervisado cubre clustering, reduccion de dimensionalidad, deteccion de anomalias y reglas de asociacion.
+
+La unica aclaracion necesaria es metodologica: no todas las tecnicas no supervisadas pueden evaluarse con matriz de confusion o accuracy en sentido estricto. Por esa razon, el proyecto conserva las metricas correctas para cada tecnica y agrega comparaciones externas cuando esto es valido y util.
+
+En conclusion, el proyecto queda ajustado y listo para presentacion academica como reporte final del caso de estudio.

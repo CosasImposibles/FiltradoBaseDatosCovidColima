@@ -1,0 +1,75 @@
+ANALISIS NO SUPERVISADO - UNIDAD IV (CASO COVID 0 A 16 ANOS)
+
+Objetivo del analisis no supervisado
+- Encontrar estructura y patrones en datos sin usar etiquetas durante el entrenamiento.
+- Segmentar pacientes de 0 a 16 anos en grupos similares para extraer caracteristicas utiles.
+
+1) Preparacion de datos
+- Se filtran registros con EDAD entre 0 y 16 anos.
+- Se seleccionan variables clinicas y demograficas relevantes (edad, sexo, tipo de paciente, neumonia, comorbilidades, etc.).
+- Se realiza imputacion de faltantes:
+  - Numericas: mediana.
+  - Categoricas: valor mas frecuente.
+- Se aplica One-Hot Encoding a variables categoricas.
+- Se estandarizan variables con StandardScaler para mejorar comparabilidad de distancias.
+
+2) Agrupacion (clustering)
+Se implementaron algoritmos representativos de los dos enfoques principales de la unidad:
+
+A) Metodo particional
+- K-Means
+  - Agrupa por distancia euclidiana minimizando inercia (SSE).
+  - Se aplico metodo del codo para estimar el k adecuado.
+
+B) Metodo jerarquico
+- Clustering Jerarquico Aglomerativo
+  - Inicia con cada muestra como cluster y fusiona por similitud.
+  - Permite observar estructura natural de grupos sin depender solo de centroides.
+
+C) Otros algoritmos complementarios
+- Gaussian Mixture
+  - Enfoque probabilistico; asigna pertenencia suave a clusters.
+- BIRCH
+  - Escalable para volumen grande; construye resumen de datos y luego agrupa.
+
+3) Metodo del codo (K-Means)
+- Se evaluaron valores de k de 2 a 8.
+- Se grafico k contra inercia para localizar el punto de inflexion ("codo").
+- El k recomendado por codo se reutiliza en K-Means y como referencia para otros metodos.
+
+4) Metricas de evaluacion de clustering
+Se usaron metricas internas, como indica la unidad:
+
+- Silhouette:
+  - Mide que tan cerca esta un punto de su cluster frente a otros.
+  - Valor mas alto implica mejor separacion y cohesion.
+
+- Davies-Bouldin:
+  - Mide similitud entre clusters considerando dispersion y separacion.
+  - Valor mas bajo es mejor.
+
+- Dunn:
+  - Distancia minima entre clusters dividida por diametro maximo intra-cluster.
+  - Valor mas alto es mejor.
+
+5) Reduccion de dimensionalidad
+- Se aplico PCA (Analisis de Componentes Principales) a 2 componentes para:
+  - Visualizar distribucion de pacientes en 2D.
+  - Cuantificar varianza explicada por PC1 y PC2.
+- El grafico PCA facilita interpretar separacion de grupos y detectar solapamientos.
+
+6) Uso del resultado en el caso de estudio
+- El clustering no usa la etiqueta de fallecido para entrenar.
+- Posteriormente, se analiza mortalidad por cluster para detectar grupos con mayor riesgo potencial.
+- Esto ayuda a descubrir perfiles clinicos pediatricos relevantes aunque no exista una etiqueta objetivo directa en el proceso de agrupacion.
+
+7) Por que estas tecnicas son adecuadas para Unidad IV
+- Cubren agrupacion particional (K-Means) y jerarquica (Agglomerativo).
+- Incluyen metodo del codo para ajuste de hiperparametro k.
+- Aplican reduccion de dimensionalidad (PCA) para exploracion estructural.
+- Incorporan metricas internas recomendadas para validar calidad de clustering.
+
+Conclusiones practicas
+- El analisis no supervisado permite extraer patrones latentes y segmentos de pacientes de 0 a 16 anos.
+- Estos segmentos se pueden usar para priorizacion clinica, vigilancia epidemiologica y diseno de estrategias preventivas.
+- Es una base solida para complementar el analisis supervisado y mejorar la comprension global del problema.

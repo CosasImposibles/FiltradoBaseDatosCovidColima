@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./analisis_covid_"
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:system"
+}

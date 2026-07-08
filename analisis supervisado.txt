@@ -1,0 +1,59 @@
+ANALISIS SUPERVISADO - CASO DE ESTUDIO COVID (0 A 16 ANOS)
+
+Objetivo del caso
+- Clasificar si un paciente de 0 a 16 anos pertenece a la clase Fallecido (1) o Sobreviviente (0).
+- Priorizar metricas de clasificacion para evaluar riesgo clinico pediatrico.
+
+Tipo de problema
+- Es un problema de clasificacion supervisada binaria porque la variable objetivo tiene dos etiquetas conocidas: fallecido/sobreviviente.
+
+Datos utilizados
+- Se filtra el dataset al rango de edad 0-16 anos.
+- Se usan variables demograficas y clinicas (edad, sexo, tipo de paciente, neumonia, diabetes, hipertension, obesidad, etc.).
+- Preprocesamiento aplicado:
+  - Imputacion de faltantes numericos con mediana.
+  - Imputacion de faltantes categoricos con valor mas frecuente.
+  - One-Hot Encoding para variables categoricas.
+
+Modelos supervisados implementados
+1) K-Vecinos Mas Cercanos (KNN)
+- Se usa para clasificar un paciente nuevo segun la cercania con pacientes historicos similares.
+- Es adecuado cuando la similitud entre perfiles clinicos puede separar las clases.
+- Hiperparametros ajustados: numero de vecinos, tipo de peso y metrica de distancia.
+
+2) Maquinas de Soporte Vectorial (SVM)
+- Se usa para encontrar fronteras de decision con buen margen entre fallecido y sobreviviente.
+- Es adecuado para datos con muchas variables transformadas por one-hot encoding.
+- Hiperparametros ajustados: C, kernel y gamma.
+
+3) Red Neuronal (MLPClassifier)
+- Se usa para aprender relaciones no lineales entre comorbilidades, edad y desenlace.
+- Es adecuado cuando el patron clinico no es lineal o presenta interacciones complejas.
+- Hiperparametros ajustados: arquitectura de capas ocultas, funcion de activacion y regularizacion alpha.
+
+Estrategia de entrenamiento y optimizacion
+- Separacion de datos: entrenamiento (80%) y prueba (20%), con estratificacion para conservar proporcion de clases.
+- Ajuste de hiperparametros con GridSearchCV (validacion cruzada de 3 pliegues).
+- Criterio principal de seleccion: F1-score, por balance entre precision y recall en clase positiva.
+
+Metricas de evaluacion usadas
+- Accuracy: proporcion total de aciertos.
+- Precision: de los casos predichos como fallecido, cuantos realmente lo son.
+- Recall (sensibilidad): de los fallecidos reales, cuantos detecta el modelo.
+- F1-score: media armonica entre precision y recall.
+- ROC AUC: capacidad global de separacion entre clases.
+- Matriz de confusion: muestra verdaderos/falsos positivos y negativos.
+
+Por que estas tecnicas son adecuadas
+- El objetivo es categorico (fallecido/sobreviviente), por eso se requieren clasificadores.
+- El caso pediatrico requiere comparar enfoques lineales y no lineales para no depender de un solo modelo.
+- KNN aporta interpretacion por cercania.
+- SVM aporta robustez en espacios de alta dimension.
+- Red neuronal aporta flexibilidad para relaciones complejas.
+- GridSearchCV reduce el sesgo por eleccion manual de hiperparametros y mejora rendimiento reproducible.
+
+Resultado esperado en el dashboard
+- Tabla comparativa de modelos supervisados.
+- Seleccion automatica del mejor modelo por F1-score.
+- Matriz de confusion del mejor modelo para el grupo 0-16.
+- Visualizacion integrada con filtros interactivos en Django.

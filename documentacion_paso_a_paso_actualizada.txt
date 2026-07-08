@@ -1,0 +1,275 @@
+DOCUMENTACION TECNICA ACTUALIZADA (PASO A PASO)
+Proyecto: Dashboard COVID (Django + Machine Learning)
+Fecha: 2026-07-04
+
+=================================================================
+1) OBJETIVO GENERAL
+=================================================================
+Este proyecto analiza datos de COVID para:
+- Visualizar estadisticas descriptivas en un dashboard Django.
+- Estimar riesgo de mortalidad con aprendizaje supervisado.
+- Explorar perfiles clinicos con aprendizaje no supervisado.
+- Evitar reentrenamiento en cada request web usando artefactos joblib.
+
+El enfoque actual esta orientado a factores asociados a mortalidad en todas las edades,
+incluyendo tanto el bloque supervisado como el complemento no supervisado.
+
+
+=================================================================
+2) ESTRUCTURA PRINCIPAL DEL PROYECTO
+=================================================================
+Archivos clave:
+- analysis/views.py
+  Contiene carga de datos, filtros, metricas, bloques HTML, modelos y carga de artefactos.
+
+- analysis/templates/analysis/index.html
+  Plantilla principal del dashboard.
+
+- train_model.py
+  Script para entrenar offline y guardar artefactos joblib.
+
+- artifacts/mortality_dashboard.joblib
+  Artefacto del modelo general de mortalidad.
+
+- artifacts/case_study_dashboard.joblib
+  Artefacto del caso de estudio avanzado (supervisado + no supervisado).
+
+
+=================================================================
+3) FLUJO DE DATOS Y PREPROCESAMIENTO
+=================================================================
+Paso 1. Carga del dataset
+- Se usa una lista de rutas candidatas en views.py.
+- Se toma el primer CSV disponible.
+
+Paso 2. Limpieza inicial
+- EDAD se convierte a numerico con coercion de errores.
+- Variables categoricas se mantienen como object y se imputan despues.
+
+Paso 3. Deteccion de mortalidad
+- Se identifica la columna de defuncion de forma robusta.
+- Se construye mascara binaria (fallecido = 1, no fallecido = 0).
+
+Paso 4. Transformacion de features
+- Numericas: imputacion por mediana.
+- Categoricas: imputacion por moda + one hot encoding.
+- Se aplica mediante ColumnTransformer.
+
+Paso 5. Variables derivadas para cumplir la rubrica academica
+- Se genera SEXO_BINARIO para representar el sexo en formato numerico interpretable.
+- Se genera TOTAL_COMORBILIDADES_RESPIRATORIAS sumando condiciones como NEUMONIA, ASMA y EPOC.
+- Se genera INTERPRETACION_DEFUNCION para distinguir entre Fallecido y No fallecido.
+- Se genera FECHA_DEFUNCION_INTERPRETADA para mostrar la fecha de defuncion valida o "No aplica".
+
+Nota tecnica:
+- En este proyecto, la logica de preparacion y modelado vive en analysis/views.py.
+- train_model.py no contiene el preprocesamiento; actua como punto de entrada para ejecutar y persistir el pipeline completo.
+
+
+=================================================================
+4) MODELO SUPERVISADO GENERAL (MORTALIDAD)
+=================================================================
+Paso 1. Seleccion de variables
+- Se usa un conjunto clinico/epidemiologico (edad, comorbilidades, tipo de paciente, etc).
+
+Paso 2. Split de datos
+- train/test estratificado para preservar proporcion de fallecidos.
+
+Paso 3. Entrenamiento base
+- Pipeline con preprocess + LogisticRegression balanceada.
+
+Paso 4. Evaluacion
+- Accuracy, Precision, Recall, F1 y ROC AUC (cuando aplica).
+- Matriz de confusion.
+- Reporte por clase.
+- Importancia aproximada por coeficientes.
+
+Resultado:
+- Se guarda en mortality_dashboard.joblib para uso inmediato en la web.
+
+
+=================================================================
+5) CASO DE ESTUDIO SUPERVISADO (TODAS LAS EDADES)
+=================================================================
+Objetivo:
+Comparar modelos para riesgo de mortalidad con fuerte desbalance de clases.
+
+Cambios de optimizacion aplicados:
+- Se elimino SVM.
+- Se elimino KNN.
+- Se uso RandomizedSearchCV en lugar de GridSearchCV.
+- Se redujo el numero de combinaciones (n_iter bajo y controlado).
+- Se mantuvo entrenamiento fuera del request web.
+
+Modelos actuales en comparacion:
+- Regresion Logistica Balanceada.
+- Random Forest Balanceado.
+- Extra Trees Balanceado.
+
+Paso 1. Split train/validacion/test
+- train para ajuste.
+- validacion para seleccionar umbral operativo.
+- test para metricas finales.
+
+Paso 2. Manejo de desbalance
+- class_weight ajustado segun proporcion negativa/positiva.
+- Remuestreo opcional con imblearn si esta disponible:
+  BorderlineSMOTE, ADASYN o RandomOverSampler segun cantidad de positivos.
+
+Paso 3. Tuning de hiperparametros
+- RandomizedSearchCV con cv estratificada (3 folds).
+- Scoring principal: average_precision (PR AUC).
+- n_jobs reducido para estabilidad y menor ruido en ejecucion.
+
+Paso 4. Seleccion de umbral
+- No se usa solo 0.50 fijo.
+- Se prueba rejilla de umbrales y se elige segun F1/Recall/Precision minima.
+
+Paso 5. Seleccion del mejor modelo
+- Prioridad por PR AUC.
+- Desempate por F1.
+
+Paso 6. Reporte final
+- Tabla comparativa de algoritmos.
+- Mejor modelo.
+- Matriz de confusion del mejor modelo.
+- Tabla de factores asociados (riesgo relativo y diferencia absoluta).
+
+Resultado:
+- Se guarda en case_study_dashboard.joblib.
+
+
+=================================================================
+6) COMPLEMENTO NO SUPERVISADO (TODAS LAS EDADES)
+=================================================================
+Objetivo:
+Encontrar perfiles clinicos de pacientes y su relacion con mortalidad.
+
+Paso 1. Preparacion
+- Seleccion de variables clinicas disponibles.
+- Imputacion + one hot encoding + escalado.
+- Inclusion de variables derivadas como SEXO_BINARIO y TOTAL_COMORBILIDADES_RESPIRATORIAS.
+
+Paso 2. Seleccion de k
+- Metodo del codo con KMeans (k=2..8).
+- Se estima k recomendado por curvatura.
+
+Paso 3. Algoritmos de clustering
+- KMeans.
+- Agglomerative Clustering.
+- Gaussian Mixture.
+- BIRCH.
+
+Paso 4. Reduccion de dimensionalidad
+- PCA 2D para proyeccion de perfiles clinicos.
+- Tabla de varianza explicada por componente.
+
+Paso 5. Deteccion de anomalias
+- Isolation Forest para identificar registros clinicos atipicos o raros.
+- La tasa de contamination se aproxima segun la prevalencia observada.
+
+Paso 6. Reglas de asociacion
+- Flujo tipo Apriori basico sobre variables binarias frecuentes.
+- Se reportan reglas con soporte, confianza y lift.
+
+Paso 7. Metricas
+- Silhouette (mas alto mejor).
+- Davies-Bouldin (mas bajo mejor).
+- Dunn (mas alto mejor).
+- Accuracy, Precision, Recall, F1 y TP/TN/FP/FN como evaluacion externa cuando se contrasta la salida no supervisada contra mortalidad real.
+
+Paso 8. Visualizacion e interpretacion
+- Grafica del codo.
+- PCA 2D para proyeccion de perfiles.
+- Resumen de clusters y mortalidad por cluster.
+
+Nota metodologica importante:
+- El aprendizaje no supervisado no usa etiquetas durante el entrenamiento.
+- Sin embargo, para responder la rubrica academica, se usa un truco metodologico: los clusters de alto riesgo o las anomalias detectadas se comparan despues contra la variable real de defuncion.
+- Esto permite calcular Accuracy, Precision, Recall, F1 y matriz de confusion de forma externa, sin convertir el entrenamiento en supervisado.
+
+
+=================================================================
+7) INTEGRACION DJANGO (SIN ENTRENAMIENTO PESADO EN REQUEST)
+=================================================================
+Problema anterior:
+- Entrenar dentro de views.py en cada carga podia hacer el dashboard muy lento.
+
+Solucion implementada:
+- Entrenamiento offline con train_model.py.
+- Persistencia con joblib en carpeta artifacts.
+- views.py primero intenta cargar artefactos.
+- Si no existen, muestra mensaje de guia en lugar de bloquear request.
+
+Beneficio:
+- El dashboard responde mucho mas rapido.
+- Entrenamiento y servicio quedan desacoplados.
+
+
+=================================================================
+8) EJECUCION PASO A PASO
+=================================================================
+A) Entrenar y generar artefactos (una sola vez o cuando cambie el dataset)
+1. Abrir terminal en la raiz del proyecto.
+2. Ejecutar:
+   python train_model.py
+3. Verificar que existan:
+   - artifacts/mortality_dashboard.joblib
+   - artifacts/case_study_dashboard.joblib
+4. Recordar que este comando ejecuta internamente la logica definida en analysis/views.py, incluyendo:
+  - preparacion de variables derivadas,
+  - entrenamiento supervisado,
+  - clustering,
+  - PCA,
+  - deteccion de anomalias,
+  - reglas de asociacion.
+
+B) Levantar Django
+1. Ejecutar:
+   python manage.py runserver
+2. Abrir el navegador en la URL local del servidor.
+
+C) Uso en web
+- Aplicar filtros por edad y comorbilidades.
+- Revisar estadisticas, riesgo, factores asociados y secciones no supervisadas.
+
+
+=================================================================
+9) MANTENIMIENTO Y REENTRENAMIENTO
+=================================================================
+Cuando reentrenar:
+- Si cambian los datos del CSV.
+- Si se agregan variables nuevas.
+- Si cambian criterios del estudio.
+
+Pasos recomendados:
+1. Actualizar dataset.
+2. Ejecutar python train_model.py.
+3. Reiniciar servidor Django si estaba encendido.
+4. Validar metricas y tablas en dashboard.
+
+
+=================================================================
+10) RESUMEN DE MEJORAS DE RENDIMIENTO
+=================================================================
+Mejoras aplicadas para reducir tiempo:
+- Eliminacion de SVM y KNN.
+- Cambio de GridSearchCV a RandomizedSearchCV.
+- Menor espacio de busqueda de hiperparametros.
+- Uso de artefactos joblib.
+- Entrenamiento fuera de views.py (offline).
+
+Impacto esperado:
+- Reduccion drastica de tiempo de entrenamiento.
+- Mejor tiempo de respuesta en la aplicacion web.
+
+
+=================================================================
+11) NOTAS FINALES PARA DOCUMENTACION ACADEMICA
+=================================================================
+- El flujo cumple con buenas practicas de despliegue:
+  entrenar offline, servir online.
+- Se combinan tecnicas supervisadas y no supervisadas con metricas apropiadas.
+- Para clases muy desbalanceadas, PR AUC y ajuste de umbral son claves.
+- Para la parte no supervisada, la comparacion contra mortalidad real se usa solo como evaluacion externa solicitada por la rubrica.
+- El dashboard queda listo para defensa, demostracion y actualizaciones futuras.
